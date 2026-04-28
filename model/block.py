@@ -15,16 +15,8 @@ class TransformerBlock(nn.Module):
         self.ln2 = LayerNorm(modelconfig)
         self.mlp = FeedForward(modelconfig , trainconfig)
 
-    def forward(self, x , use_cache=False):
-        normalized = self.ln1(x)
-        attended = self.attn(normalized , use_cache=use_cache)
+    def forward(self, x , attention_mask = None):
+        x = self.ln1(x  + self.attn(x , attention_mask)) # post LayerNorm
+        x = self.ln2(x + self.mlp(x))
+        return x
 
-        x  = x+attended # residual
-
-        normalized = self.ln2(x)
-        ffn_out = self.mlp(normalized)
-
-        return x+ffn_out
-
-    def reset_cache(self):
-        self.attn.reset_cache()

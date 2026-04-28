@@ -54,10 +54,10 @@ class MultiHeadAttention(nn.Module):
 
         mask = None
         if attention_mask is not None:
-            mask = attention_mask[: , None , None , :] # broadcast (B , T) to (B , 1 , 1 , T) for multi heads and queries
-            mask = mask.masked_fill(mask == 0, torch.float("-inf")).masked_fill(mask == 1, 0.0)
+            mask = attention_mask[:, None, None, :].float()  # cast before fill; (B,T) -> (B,1,1,T)
+            mask = mask.masked_fill(mask == 0, float('-inf')).masked_fill(mask == 1, 0.0)
 
-        attn_probs = self._attn(q , k , v)
+        attn_probs = self._attn(q , k , v , mask)
         out = self._merge_heads(attn_probs)
         final_out = self.final_linear(out)
 

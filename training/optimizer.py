@@ -3,9 +3,9 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from torch.optim import AdamW
-from model.gpt2 import GPT2
+from model.Bert import Bert
 
-def configure_optimizer(model : GPT2, lr=5e-5, weight_decay=0.01):
+def configure_optimizer(model : Bert, lr=5e-5, weight_decay=0.01):
     decay_params = []
     not_decay_params = []
 
